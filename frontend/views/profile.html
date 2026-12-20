@@ -2,22 +2,23 @@
 
 <div class="row g-3">
   <div class="col-lg-6"><div class="card"><div class="card-body">
-    <h2 class="h5">Personal data</h2>
-    <form novalidate>
-      <div class="row g-3">
-        <div class="col-6"><label class="form-label">First name</label><input class="form-control" value="Ana"></div>
-        <div class="col-6"><label class="form-label">Last name</label><input class="form-control" value="Kovač"></div>
-        <div class="col-12"><label class="form-label">Email</label><input type="email" class="form-control" value="ana@example.com"></div>
-        <div class="col-12"><label class="form-label">Phone</label><input type="tel" class="form-control" value="+387 61 000 000"></div>
+    <form id="profile-form" novalidate>
+      <div class="row g-2 mb-3">
+        <div class="col-6"><label class="form-label" for="profile-first">First name</label><input class="form-control" id="profile-first" required></div>
+        <div class="col-6"><label class="form-label" for="profile-last">Last name</label><input class="form-control" id="profile-last" required></div>
       </div>
-      <button type="button" class="btn btn-warning mt-3">Save changes</button>
+      <div class="mb-3"><label class="form-label" for="profile-email">Email</label><input class="form-control" id="profile-email" disabled></div>
+      <div class="mb-3"><label class="form-label" for="profile-phone">Phone</label><input class="form-control" id="profile-phone"></div>
+      <div class="mb-3">
+        <label class="form-label" for="profile-password">New password</label>
+        <input type="password" class="form-control" id="profile-password" placeholder="Leave empty to keep the current one">
+      </div>
+      <div id="profile-error" class="alert alert-danger py-2 d-none"></div>
+      <button type="submit" class="btn btn-warning">Save changes</button>
     </form>
   </div></div></div>
   <div class="col-lg-6"><div class="card"><div class="card-body">
     <h2 class="h5">My membership</h2>
-    <p class="mb-1">Plan: <strong>Premium</strong></p>
-    <p class="mb-1">Valid: 01.10.2026 &ndash; 30.11.2026</p>
-    <p>Status: <span class="badge text-bg-success">Active</span></p>
-    <a href="#/plans" class="btn btn-outline-dark btn-sm">Change plan</a>
+    <div id="profile-membership"></div>
   </div></div></div>
 </div>

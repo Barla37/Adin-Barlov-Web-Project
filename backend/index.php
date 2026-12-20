@@ -1,26 +1,34 @@
 <?php
 /**
  * Front controller: every request enters here (see .htaccess), FlightPHP finds the matching route.
- * Start the backend with XAMPP (Apache) or from this folder with:  php -S localhost:8000
+ * What is public and what is protected is decided in this file.
  */
 require __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/config/config.php';
 require_once __DIR__ . '/utils/exceptions.php';
 require_once __DIR__ . '/utils/Logger.php';
+require_once __DIR__ . '/utils/Roles.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RoleMiddleware.php';
+require_once __DIR__ . '/middleware/ErrorMiddleware.php';
+require_once __DIR__ . '/middleware/RequestLogMiddleware.php';
 
 // ---- Services (one shared instance each, used as Flight::user_service() ...) ----
-foreach (['User', 'MembershipPlan', 'Membership', 'Trainer', 'Class', 'Booking', 'Exercise'] as $name) {
+foreach (['User', 'Auth', 'MembershipPlan', 'Membership', 'Trainer', 'Class', 'Booking', 'Exercise', 'Dashboard'] as $name) {
     require_once __DIR__ . "/rest/services/{$name}Service.php";
 }
 Flight::register('user_service', 'UserService');
+Flight::register('auth_service', 'AuthService');
 Flight::register('membership_plan_service', 'MembershipPlanService');
 Flight::register('membership_service', 'MembershipService');
 Flight::register('trainer_service', 'TrainerService');
 Flight::register('class_service', 'ClassService');
 Flight::register('booking_service', 'BookingService');
 Flight::register('exercise_service', 'ExerciseService');
+Flight::register('dashboard_service', 'DashboardService');
 
-// ---- CORS: lets the frontend (another port, e.g. VS Code Live Server) call this API ----
+// ---- Middleware that runs for EVERY request ----
+// CORS: lets the frontend (another port, e.g. VS Code Live Server) call this API
 Flight::before('start', function () {
     header('Access-Control-Allow-Origin: *');
     header('Access-Control-Allow-Headers: Content-Type, Authorization');
@@ -30,33 +38,29 @@ Flight::route('OPTIONS *', function () {
     Flight::halt(204);
 });
 
-// ---- One handler for every exception thrown in a route or a service ----
-Flight::map('error', function (Throwable $e) {
-    // Broken rules, missing entities, external API problems: the message is written for the client
-    if ($e instanceof HttpException) {
-        Flight::json(['error' => $e->getMessage()], $e->get_status());
-        return;
-    }
-    if ($e instanceof InvalidArgumentException) {
-        Flight::json(['error' => $e->getMessage()], 400);
-        return;
-    }
-    // Anything else is a bug or a database problem: the details go to the log, never to the client
-    Logger::error(get_class($e) . ': ' . $e->getMessage() . ' in ' . basename($e->getFile()) . ':' . $e->getLine());
-    Flight::json(['error' => 'Something went wrong on the server'], 500);
+// Every request is written to logs/info.log
+$request_logger = new RequestLogMiddleware();
+Flight::before('start', function () use ($request_logger) {
+    $request_logger->before();
 });
 
-// A URL that matches no route
-Flight::map('notFound', function () {
-    Flight::json(['error' => 'Route not found'], 404);
-});
+// Every exception becomes JSON (and problems go to logs/error.log); an unknown URL is a JSON 404
+$error_handler = new ErrorMiddleware();
+Flight::map('error', [$error_handler, 'handle']);
+Flight::map('notFound', [$error_handler, 'not_found']);
 
-// ---- Routes ----
+// ---- Public routes: no token needed ----
 Flight::route('GET /', function () {
     Flight::json(['name' => 'Barla Gym API', 'version' => '1.0', 'docs' => 'public/v1/docs/']);
 });
-foreach (['User', 'MembershipPlan', 'Membership', 'Trainer', 'Class', 'Booking', 'Exercise'] as $name) {
-    require_once __DIR__ . "/rest/routes/{$name}Routes.php";
-}
+require_once __DIR__ . '/rest/routes/AuthRoutes.php';          // register + login (and /auth/me, which adds the middleware itself)
+
+// ---- Protected routes: AuthMiddleware runs before EVERY route in this group (401 without a valid token) ----
+// The role checks (403) are added to single routes inside the route files: ->addMiddleware(new RoleMiddleware([...]))
+Flight::group('', function () {
+    foreach (['User', 'MembershipPlan', 'Membership', 'Trainer', 'Class', 'Booking', 'Exercise', 'Dashboard'] as $name) {
+        require_once __DIR__ . "/rest/routes/{$name}Routes.php";
+    }
+}, [new AuthMiddleware()]);
 
 Flight::start();

@@ -65,10 +65,14 @@ class UserService extends BaseService
         return $updated;
     }
 
-    /** Rule: the last admin cannot be deleted. */
-    public function delete($id)
+    /** Rules: you cannot delete yourself; the last admin cannot be deleted. */
+    public function delete($id, $current_user = null)
     {
         $user = $this->get_by_id($id);
+        // Rule: nobody deletes his own account here (he would lock himself out in the middle of a request)
+        if ($current_user !== null && (int) $current_user['id'] === (int) $id) {
+            throw new ValidationException('You cannot delete your own account.');
+        }
         if ($user['role'] === 'admin' && $this->count_admins() <= 1) {
             throw new ValidationException('The last admin cannot be deleted.');
         }

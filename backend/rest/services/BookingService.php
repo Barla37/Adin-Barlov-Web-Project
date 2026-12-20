@@ -22,11 +22,36 @@ class BookingService extends BaseService
         $this->membership_dao = $membership_dao ?? new MembershipDao();
     }
 
-    public function get_by_user($user_id)
+    /** Same URL, different data: an admin sees every booking (optionally of one user or class), a member only his own. */
+    public function get_for_user($current_user, $user_id = null, $class_id = null)
+    {
+        if ($current_user['role'] !== Roles::ADMIN) {
+            return $this->dao->get_by_user($current_user['id']);      // any ?user_id= from a member is ignored
+        }
+        if ($user_id) {
+            return $this->get_by_user($user_id);
+        }
+        if ($class_id) {
+            return $this->get_by_class($class_id);
+        }
+        return $this->dao->get_all_with_details();
+    }
+
+    /** One booking; 403 when it belongs to somebody else. */
+    public function get_one($id, $current_user)
+    {
+        $booking = $this->get_by_id($id);
+        $this->check_owner($booking, $current_user);
+        return $booking;
+    }
+
+    /** Bookings of one user (a member may ask only for his own). */
+    public function get_by_user($user_id, $current_user = null)
     {
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException('User not found.');
         }
+        $this->check_owner(['user_id' => $user_id], $current_user);
         return $this->dao->get_by_user($user_id);
     }
 
@@ -47,9 +72,13 @@ class BookingService extends BaseService
      * - the class must have a free place; checking and saving happen in one transaction
      * The status is always 'confirmed': the client cannot choose it.
      */
-    public function add($booking)
+    public function add($booking, $current_user = null)
     {
         $booking = $this->normalize($booking);
+        // A member always books for HIMSELF; the user_id of the request is overwritten by the one from the token
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN) {
+            $booking['user_id'] = $current_user['id'];
+        }
         Validator::required($booking, ['user_id', 'class_id']);
         Validator::integer($booking['user_id'], 'user_id', 1);
         Validator::integer($booking['class_id'], 'class_id', 1);
@@ -108,9 +137,10 @@ class BookingService extends BaseService
      * - 'cancelled' is possible only before the class starts
      * - 'confirmed' again needs a free place and a class that has not started
      */
-    public function update($booking, $id)
+    public function update($booking, $id, $current_user = null)
     {
         $existing = $this->get_by_id($id);
+        $this->check_owner($existing, $current_user);
         $booking = $this->normalize($booking);
         Validator::required($booking, ['status']);
         Validator::one_of($booking['status'], 'status', self::STATUSES);

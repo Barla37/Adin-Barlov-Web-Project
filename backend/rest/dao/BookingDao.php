@@ -8,6 +8,19 @@ class BookingDao extends BaseDao
         parent::__construct('bookings', ['user_id', 'class_id', 'status']);
     }
 
+    /** Admin list: every booking with member, class and trainer. */
+    public function get_all_with_details()
+    {
+        return $this->query(
+            "SELECT b.id, b.status, b.created_at, u.id AS user_id, u.first_name, u.last_name,
+                    c.id AS class_id, c.name AS class_name, c.starts_at, c.room
+             FROM bookings b
+             JOIN users u ON u.id = b.user_id
+             JOIN classes c ON c.id = b.class_id
+             ORDER BY c.starts_at DESC, b.id"
+        );
+    }
+
     /** "My bookings" page: bookings of one user with class and trainer info. */
     public function get_by_user($user_id)
     {

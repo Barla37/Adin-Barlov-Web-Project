@@ -12,6 +12,7 @@ class MembershipPlanPaths
         tags: ['membership-plans'],
         summary: 'List all membership plans',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'List of membership plans', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/MembershipPlan')))
         ]
     )]
@@ -25,6 +26,7 @@ class MembershipPlanPaths
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'The membership plan', content: new OA\JsonContent(ref: '#/components/schemas/MembershipPlan')),
             new OA\Response(response: 404, description: 'Membership plan not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -37,6 +39,8 @@ class MembershipPlanPaths
         summary: 'Create a membership plan',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/MembershipPlanInput')),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 201, description: 'Created membership plan', content: new OA\JsonContent(ref: '#/components/schemas/MembershipPlan')),
             new OA\Response(response: 400, description: 'Invalid data or a business rule is broken', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -52,6 +56,8 @@ class MembershipPlanPaths
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/MembershipPlanInput')),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Updated membership plan', content: new OA\JsonContent(ref: '#/components/schemas/MembershipPlan')),
             new OA\Response(response: 400, description: 'Invalid data or a business rule is broken', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Membership plan not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
@@ -67,6 +73,8 @@ class MembershipPlanPaths
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Membership plan deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'A business rule forbids the deletion', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Membership plan not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))

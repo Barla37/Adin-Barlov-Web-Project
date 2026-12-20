@@ -34,18 +34,44 @@ class MembershipService extends BaseService
         return $membership;
     }
 
-    /** All memberships of one user. */
-    public function get_by_user($user_id)
+    /** Same URL, different data: an admin sees every membership, a member only his own. */
+    public function get_for_user($current_user)
+    {
+        if ($current_user['role'] === Roles::ADMIN) {
+            return $this->dao->get_all_with_details();
+        }
+        return $this->dao->get_details_by_user($current_user['id']);
+    }
+
+    /** One membership; 403 when it belongs to somebody else. */
+    public function get_one($id, $current_user)
+    {
+        $membership = $this->get_by_id($id);
+        $this->check_owner($membership, $current_user);
+        return $membership;
+    }
+
+    /** All memberships of one user (a member may ask only for his own). */
+    public function get_by_user($user_id, $current_user = null)
     {
         if (!$this->user_dao->get_by_id($user_id)) {
             throw new NotFoundException('User not found.');
         }
-        return $this->dao->get_by_user($user_id);
+        $this->check_owner(['user_id' => $user_id], $current_user);
+        return $this->dao->get_details_by_user($user_id);
     }
 
-    public function add($membership)
+    public function add($membership, $current_user = null)
     {
         $membership = $this->normalize($membership);
+        // A member can only buy a plan for HIMSELF, starting today: user_id comes from the token,
+        // and dates and status cannot be chosen. An admin may assign any membership to anybody.
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN) {
+            $membership = [
+                'user_id' => $current_user['id'],
+                'plan_id' => $membership['plan_id'] ?? null,
+            ];
+        }
         // Defaults: active, starting today, ending after the duration of the plan
         $membership['status'] = $membership['status'] ?? 'active';
         $membership['start_date'] = $membership['start_date'] ?? date('Y-m-d');

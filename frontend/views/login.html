@@ -10,7 +10,8 @@
         <label class="form-label" for="login-password">Password</label>
         <input type="password" class="form-control" id="login-password" required>
       </div>
-      <button type="button" class="btn btn-warning w-100" onclick="location.hash='#/dashboard'">Log in</button>
+      <div id="login-error" class="alert alert-danger py-2 d-none"></div>
+      <button type="submit" class="btn btn-warning w-100" id="login-submit">Log in</button>
     </form>
     <p class="small text-muted mt-3 mb-0">No account? <a href="#/register">Register</a></p>
   </div>

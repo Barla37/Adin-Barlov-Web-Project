@@ -43,3 +43,11 @@ body {
   .hero { padding: 1.25rem; }
   .app-main { padding-top: 4.5rem; }
 }
+
+/* Role based visibility (set on <body> by App.refreshChrome). Only for looks - the API enforces the roles. */
+body.role-guest .auth-only, body.role-guest .admin-only, body.role-guest .member-only { display: none !important; }
+body.role-member .guest-only, body.role-member .admin-only { display: none !important; }
+body.role-admin .guest-only, body.role-admin .member-only { display: none !important; }
+
+.exercise-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.card-actions { display: flex; gap: .5rem; flex-wrap: wrap; }

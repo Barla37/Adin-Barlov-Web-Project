@@ -130,12 +130,12 @@ INSERT INTO membership_plans (id, name, price, duration_days, description, inclu
 
 INSERT INTO memberships (id, user_id, plan_id, start_date, end_date, status) VALUES
 (1, 2, 2, '2026-10-01', '2026-10-31', 'expired'),
-(2, 2, 2, '2026-11-01', '2026-12-01', 'active'),
+(2, 2, 2, '2026-12-10', '2027-01-09', 'active'),
 (3, 3, 1, '2026-10-01', '2026-10-31', 'expired'),
-(4, 3, 1, '2026-11-01', '2026-12-01', 'active'),
+(4, 3, 1, '2026-12-10', '2027-01-09', 'active'),
 (5, 4, 2, '2026-10-15', '2026-11-14', 'expired'),
-(6, 5, 3, '2026-11-10', '2026-12-10', 'active'),
-(7, 6, 4, '2026-11-03', '2026-12-03', 'active');
+(6, 5, 3, '2026-12-12', '2027-01-11', 'active'),
+(7, 6, 4, '2026-12-15', '2027-01-14', 'active');
 
 INSERT INTO trainers (id, full_name, specialty, bio, created_at) VALUES
 (1, 'Amar Hodžić', 'HIIT, Strength',    '8 years of experience. Certified strength and conditioning coach.', '2026-09-01 09:00:00'),
@@ -147,12 +147,12 @@ INSERT INTO classes (id, trainer_id, name, description, starts_at, duration_min,
 (2,  2, 'Morning Yoga',          'Gentle start of the day.',                   '2026-10-21 07:30:00', 60, 15, 'Studio B'),
 (3,  3, 'Spinning Power',        'Indoor cycling with intervals.',             '2026-10-22 19:00:00', 50, 18, 'Cycle room'),
 (4,  1, 'Strength Basics',       'Introduction to barbell lifts.',             '2026-11-05 17:00:00', 60, 12, 'Weight room'),
-(5,  1, 'HIIT Blast',            'High intensity interval training.',          '2026-11-24 18:00:00', 45, 20, 'Studio A'),
-(6,  2, 'Sunrise Yoga (small group)', 'Small group, only 3 places.',           '2026-11-25 07:30:00', 60,  3, 'Studio B'),
-(7,  3, 'Spinning Power',        'Indoor cycling with intervals.',             '2026-11-26 19:00:00', 50, 18, 'Cycle room'),
-(8,  1, 'Strength Basics',       'Introduction to barbell lifts.',             '2026-11-30 17:00:00', 60, 12, 'Weight room'),
-(9,  2, 'Pilates Flow',          'Core strength and mobility.',                '2026-12-02 09:00:00', 55, 14, 'Studio B'),
-(10, 3, 'Cardio Burn',           'Mixed cardio circuit.',                      '2026-12-03 18:30:00', 40, 20, 'Studio A');
+(5,  1, 'HIIT Blast',            'High intensity interval training.',          '2026-12-21 18:00:00', 45, 20, 'Studio A'),
+(6,  2, 'Sunrise Yoga (small group)', 'Small group, only 3 places.',           '2026-12-22 07:30:00', 60,  3, 'Studio B'),
+(7,  3, 'Spinning Power',        'Indoor cycling with intervals.',             '2026-12-23 19:00:00', 50, 18, 'Cycle room'),
+(8,  1, 'Strength Basics',       'Introduction to barbell lifts.',             '2026-12-28 17:00:00', 60, 12, 'Weight room'),
+(9,  2, 'Pilates Flow',          'Core strength and mobility.',                '2027-01-04 09:00:00', 55, 14, 'Studio B'),
+(10, 3, 'Cardio Burn',           'Mixed cardio circuit.',                      '2027-01-07 18:30:00', 40, 20, 'Studio A');
 
 INSERT INTO bookings (id, user_id, class_id, status, created_at) VALUES
 (1,  2, 1,  'attended',  '2026-10-15 10:00:00'),
@@ -162,12 +162,12 @@ INSERT INTO bookings (id, user_id, class_id, status, created_at) VALUES
 (5,  4, 2,  'cancelled', '2026-10-17 08:00:00'),
 (6,  2, 4,  'attended',  '2026-11-01 18:00:00'),
 (7,  6, 4,  'attended',  '2026-11-03 13:15:00'),
-(8,  2, 5,  'confirmed', '2026-11-10 09:00:00'),
-(9,  5, 5,  'confirmed', '2026-11-11 19:00:00'),
-(10, 6, 5,  'confirmed', '2026-11-12 10:30:00'),
-(11, 2, 6,  'confirmed', '2026-11-12 16:00:00'),
-(12, 5, 6,  'confirmed', '2026-11-13 08:20:00'),
-(13, 6, 6,  'confirmed', '2026-11-13 21:10:00'),
-(14, 5, 7,  'confirmed', '2026-11-14 12:00:00'),
-(15, 6, 8,  'cancelled', '2026-11-15 15:45:00'),
-(16, 2, 9,  'confirmed', '2026-11-16 09:30:00');
+(8,  2, 5,  'confirmed', '2026-12-16 09:00:00'),
+(9,  5, 5,  'confirmed', '2026-12-16 19:00:00'),
+(10, 6, 5,  'confirmed', '2026-12-17 10:30:00'),
+(11, 2, 6,  'confirmed', '2026-12-17 16:00:00'),
+(12, 5, 6,  'confirmed', '2026-12-17 08:20:00'),
+(13, 6, 6,  'confirmed', '2026-12-17 21:10:00'),
+(14, 5, 7,  'confirmed', '2026-12-18 12:00:00'),
+(15, 6, 8,  'cancelled', '2026-12-18 15:45:00'),
+(16, 2, 9,  'confirmed', '2026-12-18 09:30:00');
