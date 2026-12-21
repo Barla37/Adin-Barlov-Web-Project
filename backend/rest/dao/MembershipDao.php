@@ -35,6 +35,21 @@ class MembershipDao extends BaseDao
         );
     }
 
+    /** Memberships of one user with plan name (same columns as get_all_with_details). */
+    public function get_details_by_user($user_id)
+    {
+        return $this->query(
+            "SELECT m.id, m.user_id, u.first_name, u.last_name, m.plan_id, p.name AS plan_name,
+                    m.start_date, m.end_date, m.status
+             FROM memberships m
+             JOIN users u ON u.id = m.user_id
+             JOIN membership_plans p ON p.id = m.plan_id
+             WHERE m.user_id = :user_id
+             ORDER BY m.start_date DESC",
+            ['user_id' => $user_id]
+        );
+    }
+
     /** How many memberships use this plan (a plan that is in use cannot be deleted). */
     public function count_by_plan($plan_id)
     {

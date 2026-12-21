@@ -57,3 +57,22 @@ TODO: fill in at least 2 real cases from your own run (error message, how you no
 - Claude's first version of `ExerciseService` showed `&amp;` in exercise descriptions (HTML entities were not decoded); it found this in its own test and added `html_entity_decode`.
 - The wger response format was written from knowledge of the API, not from a real call. Compare `GET /exercises` with the real wger answer and note any difference.
 - Swagger: check that every endpoint appears in Swagger UI and that "Try it out" matches the documented status codes.
+
+## Milestone 4: Authentication, authorization, logging and the connected frontend
+
+### AI tools used and for which parts
+
+- Claude (claude.ai / Claude Code): drafted `AuthService` and `AuthRoutes` (register, login, `/auth/me`), the JWT creation, `AuthMiddleware`, `RoleMiddleware`, `RequestLogMiddleware`, `ErrorMiddleware`, the ownership checks in `BaseService`/`MembershipService`/`BookingService`, `DashboardService`, the role-based route groups in `index.php`, the OpenAPI security scheme and 401/403 documentation, the whole frontend connection (`config.js`, `auth.js`, `rest-client.js`, `utils.js`, 13 page objects and the rewritten views) and the README/AGENTS.md updates. It followed Labs 07 (JWT and middleware), 08 (authorization and ownership), 10 (AJAX) and 11 (frontend MVC); Lab 09 (testing) was read but PHPUnit/Postman were not added.
+- Claude could not install FlightPHP, firebase/php-jwt or swagger-php, and could not reach wger.de. It tested the backend with a stand-in for Flight and JWT on SQLite (75 route checks) and the frontend in a headless browser against that stand-in (57 checks, jQuery and Bootstrap real, toastr and Highcharts replaced by stubs). The real run (MySQL, real libraries, Swagger, real wger, real toastr and Highcharts) is mine.
+
+### Most important prompts
+
+TODO (write your own, 2-3 prompts you actually used, e.g. "Saljem ti prethodnih 5 lab dokumenata ako ti budu potrebni za izradu milestona 4. Mozes poceti sa izradom").
+
+### Cases where the AI was wrong or produced poor code
+
+TODO: fill in at least 2 real cases from your own run (error message, how you noticed, how you fixed it). Things worth checking first:
+- Dates in the sample data were in the past after M3, so booking a class failed with "already started". Claude moved the dates to December 2026 - January 2027 and you must re-import the SQL.
+- Claude's first request-log test showed no lines because the log is written in a shutdown function; it checked this separately and the middleware was correct. Check `logs/info.log` in your own run.
+- Claude wrote the frontend for the lab's jQuery pattern but kept your hash router instead of the spapp library; check that every page and every role works in your browser (Live Server needs `API_URL_OVERRIDE`).
+- The wger response format is still written from knowledge of the API; compare the Exercises page with the real wger answer.

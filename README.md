@@ -4,16 +4,17 @@ Single-page web application for managing a gym: membership plans, trainers, grou
 classes and class bookings. Built for the IT 2001 Web Programming course
 (International Burch University, 2026/2027).
 
-> **Status: Milestone 3.** Static SPA frontend (M1), MySQL schema and DAO layer (M2),
+> **Status: Milestone 4.** Static SPA frontend (M1), MySQL schema and DAO layer (M2),
 > service layer, REST API with FlightPHP, OpenAPI/Swagger documentation and the external
-> wger API (M3). Authentication, connecting the frontend and deployment follow in M4 and M5.
+> wger API (M3), JWT authentication, role-based authorization, request/error middleware,
+> logging and the frontend connected to the API (M4). Deployment follows in M5.
 
 ## Tech stack
 
-- **Frontend:** HTML, CSS, JavaScript, Bootstrap 5, Highcharts (hash-based SPA router)
+- **Frontend:** HTML, CSS, JavaScript, jQuery (AJAX), Bootstrap 5, Highcharts, toastr (hash-based SPA router)
 - **Backend:** PHP 8.2+, FlightPHP, PDO (DAO layer M2, services and routes M3)
 - **Database:** MySQL / MariaDB
-- **Auth:** JWT (Milestone 4)
+- **Auth:** JWT (firebase/php-jwt), bcrypt password hashes
 - **Docs:** OpenAPI / Swagger (swagger-php, Milestone 3)
 
 ## Entities and relationships
@@ -31,14 +32,28 @@ See the full diagram in [docs/ERD.md](docs/ERD.md).
 
 ## Roles and test accounts
 
-| Role | Can do | Email | Password |
-|---|---|---|---|
-| `admin` | Full CRUD on all entities, dashboard with statistics | `admin@example.com` | `Admin123!` |
-| `member` | Browse classes/trainers/plans, book classes, edit own profile | `ana@example.com` | `Member123!` |
+| Role | Email | Password |
+|---|---|---|
+| `admin` | `admin@example.com` | `Admin123!` |
+| `member` | `ana@example.com` | `Member123!` |
 
 Other sample members (`nermin@`, `selma@`, `kenan@`, `mia@example.com`) use the same
-password `Member123!`. Passwords are stored as bcrypt hashes. Login itself is
-implemented in Milestone 4; for now these accounts exist in the database.
+password `Member123!`. Passwords are stored as bcrypt hashes. New registrations are always members.
+
+### What each role may do
+
+| | admin | member |
+|---|---|---|
+| Register, log in, own profile (`/auth/*`) | yes | yes |
+| View plans, trainers, classes, exercises | yes | yes |
+| Add, edit, delete plans, trainers, classes | yes | no (403) |
+| Users (all operations) | yes | no (403) |
+| Memberships | all, full CRUD | only own; can buy a plan for himself |
+| Bookings | all, full CRUD | only own; can book and cancel for himself |
+| Dashboard | gym statistics and chart | own membership and bookings |
+
+Without a token every protected route answers 401. The frontend hides buttons a role cannot use, but the API
+always checks the token and the role itself.
 
 ## External API
 
@@ -46,8 +61,8 @@ implemented in Milestone 4; for now these accounts exist in the database.
 "Exercise of the day" card on the dashboard show exercises with muscle groups and
 equipment. The frontend calls our own backend endpoint, which calls wger with a
 timeout and logs failures; if wger is down the app shows a friendly message and
-keeps working. The backend endpoint is `GET /exercises?limit=12&offset=0` (implemented in
-Milestone 3; the frontend is connected to it in Milestone 4).
+keeps working. The backend endpoint is `GET /exercises?limit=12&offset=0`; the frontend uses it on the
+*Exercises* page (with paging) and in the dashboard card.
 
 ## Running locally
 
@@ -87,6 +102,22 @@ Apache (not by double-clicking `index.html`).
 
 If the wger API needs a key, put it in `backend/config/config.php` (`WGER_API_KEY`).
 
+### Milestone 4 (login, roles and the connected frontend)
+
+1. **Import `database/gym_app.sql` again.** The dates of the sample memberships and classes were moved to
+   December 2026 - January 2027 so that booking works; the script drops and recreates the tables.
+2. In `backend/config/config.php` set a long random `JWT_SECRET` (at least 32 characters; `config.example.php` explains how).
+3. `cd backend && composer install` (now also installs `firebase/php-jwt`).
+4. Open the app: `http://localhost/<project-folder>/frontend/` and log in with a test account above.
+   The frontend finds the API at `.../backend/` by itself.
+   *VS Code Live Server:* it serves only the frontend, so set `API_URL_OVERRIDE` at the top of `frontend/js/config.js`
+   to `http://localhost/<project-folder>/backend/`.
+5. In Swagger click **Authorize** and paste the token from `POST /auth/login` (without the word Bearer).
+
+**Logs:** `backend/logs/info.log` has one line per request (method, path, status, user, role, time) plus logins,
+registrations and wger calls. `backend/logs/error.log` has failed logins, 401/403 answers, wger errors and
+unexpected exceptions. Both are git-ignored.
+
 ## API documentation
 
 Swagger UI (local): `http://localhost/<project-folder>/backend/public/v1/docs/`
@@ -103,10 +134,15 @@ Swagger link on the deployed server: _added in Milestone 5_
 | Classes | `GET/POST /classes`, `GET/PUT/PATCH/DELETE /classes/{id}`, `GET /classes/{id}/bookings` |
 | Bookings | `GET/POST /bookings` (filters `?user_id=`, `?class_id=`), `GET/PUT/PATCH/DELETE /bookings/{id}` |
 | Exercises (wger) | `GET /exercises?limit=&offset=` |
+| Auth | `POST /auth/register`, `POST /auth/login`, `GET/PUT /auth/me` |
+| Dashboard | `GET /dashboard` |
 
-Every answer is JSON, errors look like `{"error": "message"}`. Status codes: 200, 201, 400 (invalid
-data or a broken business rule), 404, 500, and 503 when the external wger API is not available.
-Login and role checks (401/403) are added in Milestone 4.
+Authentication: `POST /auth/register`, `POST /auth/login`, `GET/PUT /auth/me`. Dashboard: `GET /dashboard`.
+Every route except `GET /`, register and login needs the header `Authorization: Bearer <token>`.
+
+Every answer is JSON, errors look like `{"status": 404, "error": "message"}`. Status codes: 200, 201, 400 (invalid
+data or a broken business rule), 401 (no, invalid or expired token), 403 (role or owner not allowed), 404, 500,
+and 503 when the external wger API is not available.
 
 ### Business rules (service layer)
 
@@ -135,17 +171,17 @@ gym-app/
 │   ├── composer.json
 │   ├── config/      config.example.php (config.php is git-ignored)
 │   ├── logs/        info.log, error.log (git-ignored)
-│   ├── utils/       exceptions.php, Validator.php, Logger.php
+│   ├── middleware/  AuthMiddleware, RoleMiddleware, RequestLogMiddleware, ErrorMiddleware
+│   ├── utils/       exceptions.php, Validator.php, Logger.php, Roles.php
 │   ├── public/v1/docs/  Swagger UI (index.html, swagger.php, doc_setup.php, paths/)
 │   └── rest/
 │       ├── routes/      one file per resource (HTTP in, JSON out)
-│       ├── services/    BaseService + one service per entity, ExerciseService (wger), test.php
-│       ├── dao/         BaseDao + one DAO per entity, test.php
-│       └── middleware/  (Milestone 4)
+│       ├── services/    BaseService + one service per entity, AuthService, DashboardService, ExerciseService (wger), test.php
+│       └── dao/         BaseDao + one DAO per entity, test.php
 └── frontend/
     ├── index.html
     ├── css/
-    ├── js/
-    ├── views/       HTML templates for each SPA page
+    ├── js/          config, auth, rest-client (the only $.ajax), utils, app (router), pages/<view>-page.js
+    ├── views/       HTML templates for each SPA page (admin/ for the admin pages)
     └── assets/
 ```

@@ -22,7 +22,10 @@ class Config
     public static function DB_USER()     { return self::get_env('DB_USER', 'root'); }
     public static function DB_PASSWORD() { return self::get_env('DB_PASSWORD', ''); }
 
-    // ---- JWT (used from milestone 4) -------------------------------------
+    // ---- JWT (login tokens, milestone 4) ---------------------------------
+    // JWT_SECRET signs every token: use a random string of at least 32 characters in config.php, e.g.
+    //     php -r "echo bin2hex(random_bytes(32));"
+    // JWT_TTL is how long a token is valid, in seconds (7200 = 2 hours).
     public static function JWT_SECRET()  { return self::get_env('JWT_SECRET', 'change-me-to-a-long-random-string'); }
     public static function JWT_ISSUER()  { return self::get_env('JWT_ISSUER', 'gym-app'); }
     public static function JWT_TTL()     { return (int) self::get_env('JWT_TTL', 7200); }

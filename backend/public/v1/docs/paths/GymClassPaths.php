@@ -12,6 +12,7 @@ class GymClassPaths
         tags: ['classes'],
         summary: 'List all classes',
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'List of classes', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/GymClass')))
         ]
     )]
@@ -25,6 +26,7 @@ class GymClassPaths
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'The class', content: new OA\JsonContent(ref: '#/components/schemas/GymClass')),
             new OA\Response(response: 404, description: 'Class not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -37,6 +39,8 @@ class GymClassPaths
         summary: 'Create a class',
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/GymClassInput')),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 201, description: 'Created class', content: new OA\JsonContent(ref: '#/components/schemas/GymClass')),
             new OA\Response(response: 400, description: 'Invalid data or a business rule is broken', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]
@@ -52,6 +56,8 @@ class GymClassPaths
         ],
         requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/GymClassInput')),
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Updated class', content: new OA\JsonContent(ref: '#/components/schemas/GymClass')),
             new OA\Response(response: 400, description: 'Invalid data or a business rule is broken', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Class not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
@@ -67,6 +73,8 @@ class GymClassPaths
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'Class deleted', content: new OA\JsonContent(ref: '#/components/schemas/Message')),
             new OA\Response(response: 400, description: 'A business rule forbids the deletion', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 404, description: 'Class not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
@@ -82,6 +90,8 @@ class GymClassPaths
             new OA\Parameter(name: 'id', in: 'path', required: true, example: 1, schema: new OA\Schema(type: 'integer'))
         ],
         responses: [
+            new OA\Response(response: 401, description: 'Missing, invalid or expired token', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
+            new OA\Response(response: 403, description: 'Admins only', content: new OA\JsonContent(ref: '#/components/schemas/Error')),
             new OA\Response(response: 200, description: 'List of bookings', content: new OA\JsonContent(type: 'array', items: new OA\Items(ref: '#/components/schemas/Booking'))),
             new OA\Response(response: 404, description: 'Class not found', content: new OA\JsonContent(ref: '#/components/schemas/Error'))
         ]

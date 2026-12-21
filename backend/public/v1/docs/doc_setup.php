@@ -13,9 +13,12 @@ use OpenApi\Attributes as OA;
     contact: new OA\Contact(name: 'Adin Barlov')
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
 #[OA\Schema(
     schema: 'Error',
     properties: [
+        new OA\Property(property: 'status', type: 'integer', example: 400),
         new OA\Property(property: 'error', type: 'string', example: 'Field \'name\' is required.')
     ]
 )]
@@ -186,6 +189,55 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'limit', type: 'integer', example: 12),
         new OA\Property(property: 'offset', type: 'integer', example: 0),
         new OA\Property(property: 'results', type: 'array', items: new OA\Items(ref: '#/components/schemas/Exercise'))
+    ]
+)]
+#[OA\Schema(
+    schema: 'Register',
+    required: ['first_name', 'last_name', 'email', 'password'],
+    properties: [
+        new OA\Property(property: 'first_name', type: 'string', example: 'Ana'),
+        new OA\Property(property: 'last_name', type: 'string', example: 'Kovač'),
+        new OA\Property(property: 'email', type: 'string', example: 'ana.new@example.com'),
+        new OA\Property(property: 'password', type: 'string', example: 'Member123!', description: '8-72 characters with a lower case letter, an upper case letter and a digit'),
+        new OA\Property(property: 'phone', type: 'string', example: '+387 61 000 002')
+    ]
+)]
+#[OA\Schema(
+    schema: 'Login',
+    required: ['email', 'password'],
+    properties: [
+        new OA\Property(property: 'email', type: 'string', example: 'admin@example.com'),
+        new OA\Property(property: 'password', type: 'string', example: 'Admin123!')
+    ]
+)]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...')
+    ]
+)]
+#[OA\Schema(
+    schema: 'ProfileInput',
+    properties: [
+        new OA\Property(property: 'first_name', type: 'string', example: 'Ana'),
+        new OA\Property(property: 'last_name', type: 'string', example: 'Kovač'),
+        new OA\Property(property: 'phone', type: 'string', example: '+387 61 000 002'),
+        new OA\Property(property: 'password', type: 'string', example: 'NewSecret123', description: 'Only to change the password')
+    ]
+)]
+#[OA\Schema(
+    schema: 'Dashboard',
+    description: 'Admin: stats, plans, popular_classes. Member: membership, attended_count, upcoming_bookings, next_classes.',
+    properties: [
+        new OA\Property(property: 'role', type: 'string', example: 'admin'),
+        new OA\Property(property: 'stats', type: 'object'),
+        new OA\Property(property: 'plans', type: 'array', items: new OA\Items(type: 'object')),
+        new OA\Property(property: 'popular_classes', type: 'array', items: new OA\Items(ref: '#/components/schemas/GymClass')),
+        new OA\Property(property: 'membership', type: 'object', nullable: true),
+        new OA\Property(property: 'attended_count', type: 'integer'),
+        new OA\Property(property: 'upcoming_bookings', type: 'array', items: new OA\Items(type: 'object')),
+        new OA\Property(property: 'next_classes', type: 'array', items: new OA\Items(type: 'object'))
     ]
 )]
 class OpenApiSpec {}

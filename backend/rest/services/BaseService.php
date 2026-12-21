@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Roles.php';
 
 /**
  * BaseService: common business logic for every entity.
@@ -62,6 +63,21 @@ class BaseService
     {
         $this->get_by_id($id);
         $this->dao->delete($id);
+    }
+
+    /**
+     * Ownership: a member may touch only his own objects (those with his user_id); an admin may touch all.
+     * Load the object FIRST (a missing one is 404), then call this (somebody else's is 403).
+     * $current_user is Flight::get('user'); a route must always pass it, null skips the check.
+     */
+    protected function check_owner($entity, $current_user)
+    {
+        if ($current_user === null || $current_user['role'] === Roles::ADMIN) {
+            return;
+        }
+        if ((int) $entity['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException('You can only access your own ' . strtolower($this->entity_name) . 's.');
+        }
     }
 
     /** Cleans the input before validation. By default: trims every string. */

@@ -10,8 +10,8 @@ trainers, group classes, bookings). University project for IT 2001 Web Programmi
 
 ## Technology stack
 
-- Backend: PHP 8.2+, FlightPHP, PDO, MySQL/MariaDB, firebase/php-jwt (planned, milestone 4), swagger-php (zircote/swagger-php)
-- Frontend: plain HTML, CSS, JavaScript (no frameworks), Bootstrap 5, Highcharts, DataTables(planned)
+- Backend: PHP 8.2+, FlightPHP, PDO, MySQL/MariaDB, firebase/php-jwt, swagger-php (zircote/swagger-php)
+- Frontend: plain HTML, CSS, JavaScript (no frameworks), jQuery (AJAX and DOM), Bootstrap 5, Highcharts, toastr
 - API documentation: OpenAPI (Swagger UI)
 - Local environment: XAMPP
 
@@ -24,10 +24,10 @@ trainers, group classes, bookings). University project for IT 2001 Web Programmi
    - Services: business logic and validation. The only layer that calls DAOs.
    - DAOs: PDO with prepared statements only. No business rules, no `Flight::json`.
 3. All DAOs extend `BaseDao` (`backend/rest/dao/BaseDao.php`), which provides `get_all`, `get_by_id`, `add`, `update`, `delete` and transactions. Entity DAOs add only their own queries. Each DAO passes its table name and a whitelist of writable columns to the `BaseDao` constructor.
-4. Middleware (auth, role check, request logging, error handling) is registered in
+4. Middleware (auth, role check, request logging, error handling) lives in `backend/middleware/`, is registered in
    FlightPHP and reused, never copied into routes.
-5. Frontend is a SPA with a hash router; templates live in `frontend/views/`.
-   From Milestone 5, only frontend service files call the backend (views contain no AJAX).
+5. Frontend is a SPA with a hash router; templates live in `frontend/views/` and are pure HTML. Each view has a page
+   object in `frontend/js/pages/`. Only `js/rest-client.js` calls `$.ajax`.
 6. Secrets (DB credentials, JWT secret, API keys) live in `backend/config/config.php`,
    which is git-ignored. Only `config.example.php` is committed.
 7. Logs: `backend/logs/info.log` and `backend/logs/error.log`. Errors returned to the
@@ -44,6 +44,16 @@ trainers, group classes, bookings). University project for IT 2001 Web Programmi
 - The external API (wger) is called only from `ExerciseService`: with a timeout, failures logged to `backend/logs/error.log`, answered with 503. API keys are never logged or sent to the client.
 - Every route has a matching method with `#[OA\...]` attributes in `backend/public/v1/docs/paths/`. Change the route and its documentation in the same commit; list every status code the route can return. Use `{id}` (not `@id`) in OpenAPI paths.
 
+## Authentication, authorization and logging rules (Milestone 4)
+
+- Login (`POST /auth/login`) checks the password with `password_verify` and returns a JWT (HS256, `firebase/php-jwt`, secret and lifetime from `Config`). The payload holds only `user {id, email, first_name, last_name, role}`, `iat`, `exp`; never a password or hash. Unknown e-mail and wrong password give the SAME 401 message.
+- Registration (`POST /auth/register`) always creates a `member`; a role sent by the client is ignored.
+- `AuthMiddleware` (401: no, invalid or expired token) runs first and puts the user into `Flight::set('user', ...)`. `RoleMiddleware([Roles::ADMIN])` (403) runs after it. Everything except `GET /`, `POST /auth/register` and `POST /auth/login` is inside the protected group in `index.php`. Deny by default: a new route is protected unless it is deliberately made public.
+- Identity comes from the token, never from the request body or the URL: a member's `user_id` is overwritten from the token (mass assignment). Ownership (own memberships/bookings) is checked in the service with `check_owner()`: load first (404), then compare (403). The same URL can return different data for different roles.
+- `RequestLogMiddleware` writes one line per request to `logs/info.log` (method, path, status, user, role, time). `ErrorMiddleware` is the central error handler: 401/403/5xx are written to `logs/error.log`, the client gets `{"status": N, "error": "..."}` and never details of a 500. Logins, registrations, failed logins and wger calls are logged by their services. Never log passwords, tokens or the JWT secret.
+- Frontend: `Auth` keeps the token in `localStorage`; `RestClient` sends `Authorization: Bearer <token>` with every call, on 401 clears the token and opens the login page, on 403 shows a message. The UI hides what a role may not use (`.admin-only`, `.member-only` via a class on `<body>`), but this is only for looks: the backend checks everything.
+- Views contain no `<script>`, `onclick` or static data. Everything coming from the API is escaped with `Utils.esc` before it goes into HTML.
+
 ## Database rules
 
 - Schema and sample data live in `database/gym_app.sql` (re-runnable: drops and recreates tables). Any schema change must be made in that file and mirrored in `docs/ERD.md`.
@@ -54,8 +64,8 @@ trainers, group classes, bookings). University project for IT 2001 Web Programmi
 ## Folder structure
 
 ```
-backend/config  backend/logs  backend/rest/{routes,services,dao,middleware}
-frontend/{css,js,views,assets}
+backend/config  backend/logs  backend/middleware  backend/utils  backend/rest/{routes,services,dao}
+frontend/{css,js,js/pages,views,views/admin,assets}
 database/  docs/
 ```
 
@@ -65,7 +75,7 @@ database/  docs/
 - PHP methods/variables: `snake_case` (`get_by_email`, `$user_id`), as in the course labs. Constants and `Config` getters follow the lab style (`Config::DB_HOST()`).
 - DB tables: plural `snake_case` (`membership_plans`); columns `snake_case`; PK `id`; FK `<entity>_id`.
 - API routes: plural nouns, lowercase (`GET /bookings`, `GET /bookings/@id`).
-- Frontend files: `kebab-case` (`my-bookings.html`); JS functions `camelCase`.
+- Frontend files: `kebab-case` (`my-bookings.html`, `my-bookings-page.js`); JS functions `camelCase`; page objects `PascalCase` (`MyBookingsPage`).
 - Git: one branch per milestone (`milestone1` ... `milestone5`); never merge a milestone branch into `main` yourself.
 
 ## Rules the AI must follow
